@@ -9,6 +9,7 @@ import {
 
 const router = Router();
 
+// Rutas para obtener, actualizar, eliminar y editar cliente.
 router.post("/", createCliente);
 router.get("/", getClientes);
 router.get("/:id", getClienteById);

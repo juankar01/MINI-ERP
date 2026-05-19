@@ -8,18 +8,24 @@ import {
 
 // Estados
 function Clientes() {
+  // Guarda lista de clientes
   const [clientes, setClientes] = useState([]);
+  // Controla el estado de carga
   const [cargando, setCargando] = useState(true);
+  // Guarda errores si algo falla
   const [error, setError] = useState("");
 
-  // Estados de la modal y guardado
+  // Controla si se muestra o no el modal
   const [mostrarModal, setMostrarModal] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
+  // // Indica si el modal está en modo crear o editar
   const [modoEdicion, setModoEdicion] = useState(false);
+
+  // Guarda el id del cliente que se está editando
   const [clienteEditandoId, setClienteEditandoId] = useState(null);
 
-  // Arma el estado del formulario
+  // Guarda los datos del formulario
   const [form, setForm] = useState({
     nombre: "",
     documento: "",
@@ -28,11 +34,12 @@ function Clientes() {
     direccion: "",
   });
 
-  // Carga clientes
+  // Carga los clientes cuando abre la página
   useEffect(() => {
     cargarClientes();
   }, []);
 
+  // Consulta los clientes al backend
   const cargarClientes = async () => {
     try {
       const data = await obtenerClientes();
@@ -44,7 +51,7 @@ function Clientes() {
     }
   };
 
-  // Limpia el formulario y abre el modal
+  // Abre el modal para crear un cliente
   const abrirModal = () => {
     setForm({
       nombre: "",
@@ -74,19 +81,25 @@ function Clientes() {
     });
 
     setModoEdicion(true);
+
+     // Guarda el id del cliente a editar
     setClienteEditandoId(cliente.id);
     setMostrarModal(true);
   };
 
   // Eliminar cliente
   const borrarCliente = async (id) => {
+    // Pregunta antes de eliminar con una alerta
     const confirmar = confirm("¿Seguro que deseas eliminar este cliente?");
 
+    // Si cancela, no hace nada
     if (!confirmar) return;
 
     try {
+      // Elimina el cliente en el backend
       await eliminarCliente(id);
 
+      // Quita el cliente de la tabla
       setClientes(clientes.filter((cliente) => cliente.id !== id));
     } catch (error) {
       alert(error.message);
@@ -97,6 +110,7 @@ function Clientes() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    // Actualiza solo el campo que cambió
     setForm({
       ...form,
       [name]: value,
@@ -105,8 +119,10 @@ function Clientes() {
 
   // Enviar formulario
   const handleSubmit = async (e) => {
+    // Evita que la página se recargue
     e.preventDefault();
 
+    // Valida campos obligatorios
     if (
       !form.nombre.trim() ||
       !form.documento.trim() ||
@@ -119,20 +135,24 @@ function Clientes() {
     try {
       setGuardando(true);
 
+      // Si está editando, actualiza el cliente
       if (modoEdicion) {
         const clienteActualizado = await actualizarCliente(
           clienteEditandoId,
           form,
         );
 
+        // Actualiza el cliente en la tabla
         setClientes(
           clientes.map((cliente) =>
             cliente.id === clienteEditandoId ? clienteActualizado : cliente,
           ),
         );
       } else {
+        // Si no está editando, crea un cliente nuevo
         const nuevoCliente = await crearCliente(form);
 
+        // Agrega el nuevo cliente a la tabla
         setClientes([...clientes, nuevoCliente]);
       }
 

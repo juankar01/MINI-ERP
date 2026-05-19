@@ -8,7 +8,7 @@ import {
 
 export const createCliente = async (req, res) => {
   try {
-    // Contiene los datos enviado por el body
+    // Toma los datos enviados desde el formulario
     const { nombre, documento, telefono, email, direccion } = req.body;
 
     // Error 400: Faltan campos en el formulario
@@ -18,6 +18,7 @@ export const createCliente = async (req, res) => {
       });
     }
 
+    // Envía los datos al modelo para guardar el cliente en la base de datos
     const nuevoCliente = await crearCliente({
       nombre,
       documento,
@@ -31,7 +32,7 @@ export const createCliente = async (req, res) => {
       message: "Cliente creado correctamente",
       cliente: nuevoCliente,
     });
-    // Error al crear cliente desde el servidor
+    // Responde si ocurre un error en el servidor
   } catch (error) {
     res.status(500).json({
       message: "Error al crear cliente",
@@ -42,6 +43,7 @@ export const createCliente = async (req, res) => {
 
 export const getClientes = async (req, res) => {
   try {
+    // Consulta los clientes desde el modelo
     const clientes = await obtenerClientes();
 
     res.json({
@@ -58,10 +60,13 @@ export const getClientes = async (req, res) => {
 
 export const getClienteById = async (req, res) => {
   try {
+    // Toma el id que viene en la URL
     const { id } = req.params;
 
+    // Busca el cliente en la base de datos
     const cliente = await obtenerClientePorId(id);
 
+    // Valida si el cliente no existe
     if (!cliente) {
       return res.status(404).json({
         message: "Cliente no encontrado",
@@ -82,15 +87,19 @@ export const getClienteById = async (req, res) => {
 
 export const updateCliente = async (req, res) => {
   try {
+    // Toma el id de la URL
     const { id } = req.params;
+    // Toma los datos nuevos enviados desde el formulario
     const { nombre, documento, telefono, email, direccion } = req.body;
 
+    // Valida que los campos obligatorios no estén vacíos
     if (!nombre || !documento || !telefono) {
       return res.status(400).json({
         message: "El nombre, documento y telefono del cliente son obligatorios",
       });
     }
 
+    // Envía los datos al modelo para actualizar el cliente
     const clienteActualizado = await actualizarCliente(id, {
       nombre,
       documento,
@@ -119,8 +128,10 @@ export const updateCliente = async (req, res) => {
 
 export const deleteCliente = async (req, res) => {
   try {
+    // Toma el id que viene en la URL
     const { id } = req.params;
 
+    // Envía el id al modelo para eliminar el cliente
     const clienteEliminado = await eliminarCliente(id);
 
     if (!clienteEliminado) {
