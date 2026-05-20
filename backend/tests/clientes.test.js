@@ -1,10 +1,6 @@
 // Permite hacer peticiones de prueba a la API
 import request from "supertest";
-
-// Importa la app de Express sin prender el servidor
 import app from "../app.js";
-
-// Importa la conexión a la base de datos
 import pool from "../src/config/dbConnect.js";
 
 // Agrupa las pruebas del módulo clientes
